@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "squizyymod",
+  "version": "1.0.0",
+  "name": "SquizyyMod",
+  "description": "AH-Preise, Freunde, Chats und Haltbarkeit für NexoSMP",
+  "environment": "client",
+  "entrypoints": { "client": ["de.squizyy.SquizyyMod"] },
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "fabric-api": "*" }
+}
