@@ -1,1 +1,0 @@
-{"required":true,"package":"de.squizyy.mixin","compatibilityLevel":"JAVA_21","client":["PlayerMixin","TabListMixin"],"injectors":{"defaultRequire":1}}
