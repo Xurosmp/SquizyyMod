@@ -7,7 +7,7 @@ const hash = s => createHash('sha256').update(String(s)).digest();
 
 export default async req => {
   const db = getStore({ name: 'squizyy', consistency: 'strong' });
-  const RANKS = ['trusted', 'vip', 'mod', 'admin', 'owner'];
+  const RANKS = ['trusted', 'vip', 'mod', 'admin', 'owner', 'media'];
   let ranks = await db.get('ranks', { type: 'json' });
   // Alte TRUSTED-Liste übernehmen.
   ranks ??= Object.fromEntries(((await db.get('trusted', { type: 'json' })) ?? []).map(n => [n, 'trusted']));
