@@ -45,7 +45,7 @@ public final class Net implements WebSocket.Listener {
 
     static void say(String s) {
         var mc = Minecraft.getInstance();
-        mc.execute(() -> { if (mc.player != null) mc.player.sendSystemMessage(Component.literal(s)); });
+        mc.execute(() -> { if (mc.player != null) mc.player.displayClientMessage(Component.literal(s), false); });
     }
 
     @Override public void onOpen(WebSocket ws) { socket = ws; ws.request(1); }
