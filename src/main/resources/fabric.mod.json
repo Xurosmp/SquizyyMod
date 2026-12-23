@@ -6,5 +6,5 @@
   "description": "AH-Preise, Freunde, Chats und Haltbarkeit für NexoSMP",
   "environment": "client",
   "entrypoints": { "client": ["de.squizyy.SquizyyMod"] },
-  "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3", "fabric-api": "*" }
+  "depends": { "fabricloader": ">=0.19.5", "minecraft": "1.21.11", "fabric-api": "*" }
 }
