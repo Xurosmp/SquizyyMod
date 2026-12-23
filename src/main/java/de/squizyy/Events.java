@@ -172,8 +172,7 @@ public final class Events {
         var font = Minecraft.getInstance().font;
         int w = lines.stream().mapToInt(font::width).max().orElse(0) + 10;
         int x = g.guiWidth() - w - 4;
-        g.fill(x, 4, x + w, 10 + lines.size() * 11, 0xB0101018);
-        g.fill(x, 4, x + 2, 10 + lines.size() * 11, 0xFFFFAA00);
+        Ui.card(g, x, 4, w, 6 + lines.size() * 11);
         for (int i = 0; i < lines.size(); i++) g.drawString(font, lines.get(i), x + 6, 8 + i * 11, 0xFFFFFFFF);
     }
 }
