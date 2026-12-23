@@ -36,6 +36,7 @@ public class SquizyyMod implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         Data.load();
+        Events.init();
         Data.refresh();
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("squizyymod", "main"));
         var key = KeyBindingHelper.registerKeyBinding(new KeyMapping("SquizyyMod Menü", InputConstants.KEY_M, category));
@@ -43,9 +44,10 @@ public class SquizyyMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) openMenu = true;
             if (++ticks % 1200 == 0) Data.refresh();
+            Events.tick();
             if (mc.player == null) { bountyWarned = false; return; }
             if (openMenu) { openMenu = false; mc.setScreen(new MenuScreen()); }
-            if (ticks % 600 == 1) Net.connect();
+            Net.tick();
             if (ticks % 20 == 0) { track(mc); bounty(mc); }
         });
 
@@ -53,7 +55,7 @@ public class SquizyyMod implements ClientModInitializer {
             if (Options.on("tooltip")) for (String s : Data.priceLines(id(stack))) lines.add(Component.literal("§6" + s));
         });
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("squizyymod", "hud"), (g, delta) -> hud(g));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("squizyymod", "hud"), (g, delta) -> { hud(g); Events.hud(g); });
 
         ClientCommandRegistrationCallback.EVENT.register((d, access) -> {
             text(d, "gc", s -> Net.send("t", "chat", "ch", "global", "text", s));
