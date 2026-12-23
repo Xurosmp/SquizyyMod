@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SquizyyMod TRUSTED</title>
+<style>
+  body{margin:0;background:#0e0e18;color:#fff;font-family:system-ui,sans-serif;display:flex;justify-content:center;padding:24px}
+  main{width:100%;max-width:420px;background:#161624;border:1px solid #9b5cff;border-radius:14px;padding:20px;box-shadow:0 0 40px #9b5cff44}
+  h1{margin:0 0 16px;font-size:22px;color:#ffc94a}
+  input,button{box-sizing:border-box;font:inherit;border-radius:8px;border:1px solid #35354f;padding:10px}
+  input{width:100%;margin-bottom:8px;background:#0e0e18;color:#fff}
+  button{background:linear-gradient(90deg,#9b5cff,#ff4fd8);color:#fff;border:0;cursor:pointer}
+  li{display:flex;justify-content:space-between;align-items:center;margin:6px 0;padding:6px 10px;background:#1c1c2c;border-radius:8px}
+  ul{padding:0;list-style:none}
+</style>
+<main>
+  <h1>✔ TRUSTED verwalten</h1>
+  <input id="key" type="password" placeholder="Admin-Passwort">
+  <input id="name" placeholder="Ingame-Name" maxlength="17">
+  <button id="add">Hinzufügen</button> <button id="load">Liste anzeigen</button>
+  <p id="msg"></p><ul id="list"></ul>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  async function call(action, name) {
+    $('msg').textContent = 'Lade...';
+    try {
+      const r = await fetch('/trusted', { method: 'POST', body: JSON.stringify({ key: $('key').value, action, name }) });
+      const data = await r.json();
+      if (!r.ok) return $('msg').textContent = data.error;
+      $('msg').textContent = data.names.length + ' Spieler';
+      $('list').replaceChildren(...data.names.map(n => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.textContent = 'Entfernen';
+        b.onclick = () => call('remove', n);
+        li.append(n, b);
+        return li;
+      }));
+    } catch { $('msg').textContent = 'Fehler, bitte kurz warten und erneut versuchen.'; }
+  }
+  $('add').onclick = () => call('add', $('name').value);
+  $('load').onclick = () => call('list');
+</script>
+</html>
