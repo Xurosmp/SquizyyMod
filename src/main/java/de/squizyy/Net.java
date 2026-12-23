@@ -25,8 +25,8 @@ public final class Net {
     static String url() {
         try {
             String url = Files.readString(FILE).trim();
-            return url.startsWith("http") ? url : "";
-        } catch (Exception e) { return ""; }
+            return url.startsWith("http") ? url : "https://squizyymod.netlify.app";
+        } catch (Exception e) { return "https://squizyymod.netlify.app"; }
     }
 
     static void setUrl(String url) {
