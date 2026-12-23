@@ -2,7 +2,7 @@ package de.squizyy;
 
 import com.google.gson.*;
 import java.util.*;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -100,36 +100,36 @@ public class MenuScreen extends Screen {
         return out;
     }
 
-    private void prices(GuiGraphicsExtractor g) {
+    private void prices(GuiGraphics g) {
         String search = input.getValue().trim().toLowerCase(Locale.ROOT).replace(' ', '_');
         List<String> ids = Data.market.keySet().stream()
             .filter(id -> id.contains(search) && Data.market.get(id) >= 0)
             .sorted(Comparator.comparing((String id) -> Data.average(id) == null).thenComparing(id -> id))
             .toList();
-        g.text(font, "Item", left + 28, 50, GRAY);
-        g.text(font, "Markt", left + 180, 50, GRAY);
-        g.text(font, "AH-Schnitt", left + 250, 50, GRAY);
+        g.drawString(font, "Item", left + 28, 50, GRAY);
+        g.drawString(font, "Markt", left + 180, 50, GRAY);
+        g.drawString(font, "AH-Schnitt", left + 250, 50, GRAY);
         int rows = Math.max(1, (height - 100) / 18);
         scroll = Math.min(scroll, Math.max(0, ids.size() - rows));
         for (int i = 0; i < rows && scroll + i < ids.size(); i++) {
             String id = ids.get(scroll + i);
             ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id)));
             int y = 62 + i * 18;
-            g.item(stack, left + 6, y);
+            g.renderItem(stack, left + 6, y);
             String name = stack.isEmpty() ? id : stack.getHoverName().getString();
-            g.text(font, font.plainSubstrByWidth(name, 146), left + 28, y + 4, WHITE);
-            g.text(font, Data.money(Data.market.get(id)), left + 180, y + 4, GOLD);
+            g.drawString(font, font.plainSubstrByWidth(name, 146), left + 28, y + 4, WHITE);
+            g.drawString(font, Data.money(Data.market.get(id)), left + 180, y + 4, GOLD);
             double[] avg = Data.average(id);
-            g.text(font, avg == null ? "-" : Data.money(avg[0]), left + 250, y + 4, WHITE);
+            g.drawString(font, avg == null ? "-" : Data.money(avg[0]), left + 250, y + 4, WHITE);
         }
     }
 
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(left, 4, left + W, height - 6, 0xD0101018);
         g.fill(left, 4, left + W, 6, GOLD);
-        super.extractRenderState(g, mouseX, mouseY, delta);
-        g.text(font, "§lSquizyyMod", left + 6, 11, GOLD);
-        g.text(font, Net.socket == null ? "§cOffline" : "§aVerbunden", left + W - 60, 11, WHITE);
+        super.render(g, mouseX, mouseY, delta);
+        g.drawString(font, "§lSquizyyMod", left + 6, 11, GOLD);
+        g.drawString(font, Net.socket == null ? "§cOffline" : "§aVerbunden", left + W - 60, 11, WHITE);
         if (tab == 0) { prices(g); return; }
         if (tab == 5) return;
         List<String> list = lines();
@@ -139,8 +139,8 @@ public class MenuScreen extends Screen {
         // Chats beginnen unten (neueste Nachricht), Listen oben.
         int start = tab == 2 || tab == 3 ? max - scroll : scroll;
         for (int i = 0; i < rows && start + i < list.size(); i++)
-            g.text(font, font.plainSubstrByWidth(list.get(start + i), W - 12), left + 6, 50 + i * 11, WHITE);
-        if (list.isEmpty()) g.text(font, "Noch nichts da.", left + 6, 50, GRAY);
+            g.drawString(font, font.plainSubstrByWidth(list.get(start + i), W - 12), left + 6, 50 + i * 11, WHITE);
+        if (list.isEmpty()) g.drawString(font, "Noch nichts da.", left + 6, 50, GRAY);
     }
 
     @Override public boolean isPauseScreen() { return false; }
