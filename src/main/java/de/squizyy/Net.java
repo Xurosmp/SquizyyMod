@@ -92,7 +92,7 @@ public final class Net {
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
             return Data.HTTP.sendAsync(request, HttpResponse.BodyHandlers.ofString()).thenApply(r -> {
-                if (r.statusCode() != 200) throw new RuntimeException("Server antwortet " + r.statusCode());
+                if (r.statusCode() != 200) throw new RuntimeException("Server antwortet " + r.statusCode() + " " + r.body().replaceAll("[{}\"]", ""));
                 return JsonParser.parseString(r.body()).getAsJsonObject();
             });
         } catch (Exception e) { return CompletableFuture.failedFuture(e); }
