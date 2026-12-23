@@ -131,15 +131,27 @@ public class SquizyyMod implements ClientModInitializer {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !Options.on("hud")) return;
         int y = 6;
-        var p = mc.player.blockPosition();
-        if (Options.on("coords")) g.drawString(mc.font, "XYZ " + p.getX() + " " + p.getY() + " " + p.getZ(), 6, y, 0xFFFFFFFF);
+        if (Options.on("coords")) {
+            var p = mc.player.blockPosition();
+            String xyz = "XYZ " + p.getX() + " / " + p.getY() + " / " + p.getZ();
+            Ui.card(g, 4, y, mc.font.width(xyz) + 14, 15);
+            g.drawString(mc.font, xyz, 11, y + 4, 0xFFFFFFFF);
+            y += 19;
+        }
         for (EquipmentSlot slot : SLOTS) {
             ItemStack s = mc.player.getItemBySlot(slot);
             if (!s.isDamageableItem()) continue;
             int left = s.getMaxDamage() - s.getDamageValue();
             int pct = left * 100 / s.getMaxDamage();
-            int color = pct > 50 ? 0xFF55FF55 : pct > 15 ? 0xFFFFFF55 : 0xFFFF5555;
-            g.drawString(mc.font, s.getHoverName().getString() + ": " + left + "/" + s.getMaxDamage() + eta(slot, left), 6, y += 11, color);
+            int color = pct > 50 ? 0xFF55FF88 : pct > 15 ? 0xFFFFD94A : 0xFFFF4D5E;
+            String text = left + " (" + pct + "%)" + eta(slot, left);
+            int w = Math.max(70, mc.font.width(text) + 30);
+            Ui.card(g, 4, y, w, 21);
+            g.renderItem(s, 9, y + 2);
+            g.drawString(mc.font, text, 29, y + 4, 0xFFFFFFFF);
+            g.fill(29, y + 15, w, y + 17, 0xFF303048);
+            g.fill(29, y + 15, 29 + (w - 29) * pct / 100, y + 17, color);
+            y += 23;
         }
     }
 }
