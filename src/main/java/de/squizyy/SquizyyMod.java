@@ -7,14 +7,14 @@ import java.util.*;
 import java.util.function.Consumer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,13 +38,13 @@ public class SquizyyMod implements ClientModInitializer {
         Data.load();
         Data.refresh();
         var category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("squizyymod", "main"));
-        var key = KeyMappingHelper.registerKeyMapping(new KeyMapping("SquizyyMod Menü", InputConstants.KEY_M, category));
+        var key = KeyBindingHelper.registerKeyBinding(new KeyMapping("SquizyyMod Menü", InputConstants.KEY_M, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) openMenu = true;
             if (++ticks % 1200 == 0) Data.refresh();
             if (mc.player == null) { bountyWarned = false; return; }
-            if (openMenu) { openMenu = false; mc.gui.setScreen(new MenuScreen()); }
+            if (openMenu) { openMenu = false; mc.setScreen(new MenuScreen()); }
             if (ticks % 600 == 1) Net.connect();
             if (ticks % 20 == 0) { track(mc); bounty(mc); }
         });
@@ -63,13 +63,13 @@ public class SquizyyMod implements ClientModInitializer {
                 Net.say("§6" + s + ": " + (l.isEmpty() ? "keine Daten" : String.join(" | ", l)));
             });
             text(d, "nstats", SquizyyMod::playerStats);
-            d.register(ClientCommands.literal("sq").executes(c -> { openMenu = true; return 1; }));
+            d.register(ClientCommandManager.literal("sq").executes(c -> { openMenu = true; return 1; }));
         });
     }
 
     private static void text(com.mojang.brigadier.CommandDispatcher<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource> d,
                              String name, Consumer<String> action) {
-        d.register(ClientCommands.literal(name).then(ClientCommands.argument("text", StringArgumentType.greedyString())
+        d.register(ClientCommandManager.literal(name).then(ClientCommandManager.argument("text", StringArgumentType.greedyString())
             .executes(c -> { action.accept(StringArgumentType.getString(c, "text")); return 1; })));
     }
 
@@ -125,19 +125,19 @@ public class SquizyyMod implements ClientModInitializer {
         return rest < 60 ? " ~" + rest + "s" : rest < 3600 ? " ~" + rest / 60 + "min" : " ~" + rest / 3600 + "h " + rest % 3600 / 60 + "min";
     }
 
-    private void hud(GuiGraphicsExtractor g) {
+    private void hud(GuiGraphics g) {
         var mc = Minecraft.getInstance();
         if (mc.player == null || !Options.on("hud")) return;
         int y = 6;
         var p = mc.player.blockPosition();
-        if (Options.on("coords")) g.text(mc.font, "XYZ " + p.getX() + " " + p.getY() + " " + p.getZ(), 6, y, 0xFFFFFFFF);
+        if (Options.on("coords")) g.drawString(mc.font, "XYZ " + p.getX() + " " + p.getY() + " " + p.getZ(), 6, y, 0xFFFFFFFF);
         for (EquipmentSlot slot : SLOTS) {
             ItemStack s = mc.player.getItemBySlot(slot);
             if (!s.isDamageableItem()) continue;
             int left = s.getMaxDamage() - s.getDamageValue();
             int pct = left * 100 / s.getMaxDamage();
             int color = pct > 50 ? 0xFF55FF55 : pct > 15 ? 0xFFFFFF55 : 0xFFFF5555;
-            g.text(mc.font, s.getHoverName().getString() + ": " + left + "/" + s.getMaxDamage() + eta(slot, left), 6, y += 11, color);
+            g.drawString(mc.font, s.getHoverName().getString() + ": " + left + "/" + s.getMaxDamage() + eta(slot, left), 6, y += 11, color);
         }
     }
 }
