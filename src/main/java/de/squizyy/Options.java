@@ -12,8 +12,10 @@ public final class Options {
         try (var in = Files.newInputStream(FILE)) { P.load(in); } catch (Exception ignored) { }
     }
     static boolean on(String key) { return Boolean.parseBoolean(P.getProperty(key, "true")); }
-    static void toggle(String key) {
-        P.setProperty(key, String.valueOf(!on(key)));
+    static String get(String key, String fallback) { return P.getProperty(key, fallback); }
+    static void toggle(String key) { set(key, String.valueOf(!on(key))); }
+    static void set(String key, String value) {
+        P.setProperty(key, value);
         try (var out = Files.newOutputStream(FILE)) { P.store(out, "SquizyyMod"); } catch (Exception ignored) { }
     }
 }
