@@ -1,6 +1,5 @@
 package de.squizyy;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import java.net.URI;
 import java.net.http.*;
@@ -11,8 +10,9 @@ import net.minecraft.network.chat.Component;
 /** TRUSTED-Liste, verwaltet auf der Admin-Seite bei Netlify. */
 public final class Trusted {
     private static final String URL = "https://squizyymod.netlify.app/trusted";
-    static final String LOGO = "\ue5a0";
-    private static volatile Set<String> names = Set.of();
+    // Reihenfolge = Zeichen in assets/minecraft/font/default.json
+    private static final List<String> RANKS = List.of("trusted", "vip", "mod", "admin", "owner");
+    private static volatile Map<String, String> ranks = Map.of();
 
     private static long next;
 
@@ -23,16 +23,22 @@ public final class Trusted {
         Data.HTTP.sendAsync(HttpRequest.newBuilder(URI.create(URL)).build(), HttpResponse.BodyHandlers.ofString())
             .thenAccept(r -> {
                 if (r.statusCode() != 200) return;
-                Set<String> list = new HashSet<>();
-                for (JsonElement e : JsonParser.parseString(r.body()).getAsJsonArray())
-                    list.add(e.getAsString().toLowerCase(Locale.ROOT));
-                names = list;
+                Map<String, String> map = new HashMap<>();
+                for (var e : JsonParser.parseString(r.body()).getAsJsonObject().entrySet())
+                    map.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue().getAsString());
+                ranks = map;
             }).exceptionally(t -> null);
     }
 
-    public static boolean is(String name) { return names.contains(name.toLowerCase(Locale.ROOT)); }
+    /** Abzeichen-Zeichen des Spielers oder null ohne Rang. */
+    public static String logo(String player) {
+        int i = RANKS.indexOf(ranks.getOrDefault(player.toLowerCase(Locale.ROOT), ""));
+        return i < 0 ? null : String.valueOf((char) (0xE5A0 + i));
+    }
 
-    public static Component badge(Component name) {
-        return Component.empty().append(Component.literal(LOGO).withStyle(ChatFormatting.WHITE)).append(" ").append(name);
+    public static boolean is(String player) { return logo(player) != null; }
+
+    public static Component badge(String player, Component name) {
+        return Component.empty().append(Component.literal(logo(player)).withStyle(ChatFormatting.WHITE)).append(" ").append(name);
     }
 }
