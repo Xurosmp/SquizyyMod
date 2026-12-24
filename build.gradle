@@ -1,0 +1,24 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.17-SNAPSHOT' }
+version = '1.0.0'
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.11'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.19.5'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
+}
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
+// Abzeichen-Bilder, die direkt in assets/ liegen, an den richtigen Platz legen
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    filesMatching('assets/*.png') {
+        path = 'assets/squizyymod/textures/font/' + name.replaceAll(/ \(\d+\)/, '')
+    }
+    // Ohne alle Bilder lieber gar keine .jar bauen (sonst lädt Minecraft keine Schrift)
+    doLast {
+        ['trusted', 'vip', 'mod', 'admin', 'owner', 'media'].each {
+            if (!new File(destinationDir, "assets/squizyymod/textures/font/${it}.png").exists())
+                throw new GradleException("Bild fehlt: ${it}.png")
+        }
+    }
+}
